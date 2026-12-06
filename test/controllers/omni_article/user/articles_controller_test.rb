@@ -31,6 +31,30 @@ module OmniArticle
       assert_includes @response.body, @controller.view_context.render_rich_text(@article.content)
     end
 
+    test "the article title precedes the author's rich text" do
+      @article.update!(content: "<h1>Body heading</h1><p>Original text</p>")
+      get article_path(@article.uid)
+
+      assert_select "h1.article-detail-title", text: @article.title
+      assert_select "h1.article-detail-title + .rich-text > h1", text: "Body heading"
+    end
+
+    test "an existing formatted heading can supply the article title" do
+      @article.update!(title: "KEPERADH®-998",
+        content: "<div><p>&nbsp;</p><h3 style='text-align: center;'><strong>KEPERADH&reg;-998</strong></h3><br><img src='/product.png'></div>")
+      get article_path(@article.uid)
+
+      assert_select ".article-detail-title", count: 0
+      assert_select ".rich-text h3[style*=center] strong", text: @article.title
+    end
+
+    test "a matching heading later in the body does not replace the page title" do
+      @article.update!(content: "<p>Introduction</p><h2>#{@article.title}</h2>")
+      get article_path(@article.uid)
+
+      assert_select ".article-detail-title", text: @article.title
+    end
+
     test "should render history nav when enabled" do
       @article.update!(custom_settings: @article.custom_settings.deep_merge("ui" => { "show_history_nav" => "1" }))
 

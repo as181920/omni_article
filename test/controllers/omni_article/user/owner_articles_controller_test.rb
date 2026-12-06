@@ -34,6 +34,27 @@ module OmniArticle
       assert_response :success
     end
 
+    test "tag navigation is scoped to the owner and resets pagination" do
+      @article.update!(tag_list: "news")
+      @organization_article.update!(tag_list: "internal")
+      get user_tenant_articles_path(@tenant.uid), params: { tag: "news", page: 2 }
+
+      assert_select "nav a[aria-current=page][href=?]", user_tenant_articles_path(@tenant.uid, tag: "news"), text: "news"
+      assert_select "nav a[href=?]", user_tenant_articles_path(@tenant.uid), text: I18n.t("omni_article.all_categories")
+      assert_select "nav a", text: "internal", count: 0
+    end
+
+    test "popular categories and the active category stay visible while others remain accessible" do
+      @article.update!(tag_list: (1..12).map { |n| "series-#{n}" })
+      Article.create!(owner: @tenant, title: "Another article", content: "Content", tag_list: "series-8")
+
+      get user_tenant_articles_path(@tenant.uid), params: { tag: "series-9" }
+
+      assert_select ".article-directory-tabs a:nth-child(2)", text: "series-8"
+      assert_select ".article-directory-tabs a[aria-current=page]", text: "series-9"
+      assert_select "details:not([open]) a", count: 8
+    end
+
     test "should render filtered tenant article index by tag" do
       @article.update!(tag_list: "news")
       @organization_article.update!(tag_list: "platform")

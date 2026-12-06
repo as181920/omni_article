@@ -9,7 +9,7 @@ GIT
 
 GIT
   remote: git@gitlab.dd-life.com:corp.front_end/easy_style_engine.git
-  revision: 48cf488c6864227e6fd927d0cac0836802795168
+  revision: 2bc066741342504380b6e0f7f115b6bc71f6d636
   branch: main
   specs:
     easy_style (0.3.0)
@@ -132,7 +132,7 @@ GIT
 
 GIT
   remote: git@gitlab.dd-life.com:shared/tenant_auth.git
-  revision: ddb4210477b9d092c284fd9e103707cb615cbc12
+  revision: fb7bb4ace99f81bd508f1cdce8c81964e6a540fb
   branch: main
   specs:
     tenant_auth (0.3.0)
@@ -163,7 +163,7 @@ GIT
 
 GIT
   remote: git@gitlab.dd-life.com:shared/user_auth.git
-  revision: 9cffff7fb1ef78f467aeb69f2782c9709bc9d079
+  revision: 0f8ee1f6669dbc4a337d91e0e0fae98b87936f39
   branch: main
   specs:
     user_auth (0.2.0)
@@ -191,7 +191,7 @@ GIT
 
 GIT
   remote: git@gitlab.dd-life.com:weixin.open/wechat_open_platform_proxy.git
-  revision: 3898ad8c6be00663bc578b778e6b3a713f9328a4
+  revision: 733a6482ef497615e75a38f731cbecda98278de9
   branch: master
   specs:
     wechat_open_platform_proxy (0.1.1)
@@ -204,7 +204,7 @@ GIT
 
 GIT
   remote: git@gitlab.dd-life.com:weixin.pay/wechat_vendor_platform_proxy.git
-  revision: b99e6e7dae2227926d0a61d068ef3305c4711b7d
+  revision: 5e08d999c2682c79f7a9ba0a4991669cacf1f7af
   branch: master
   specs:
     wechat_vendor_platform_proxy (0.1.1)
@@ -212,7 +212,7 @@ GIT
       faraday-multipart
       jbuilder
       kaminari
-      rails (>= 8.1.4)
+      rails (>= 8.1.4.1)
       ransack (~> 6.0, >= 6.0.1)
 
 PATH
@@ -509,12 +509,12 @@ GEM
       method_source (~> 1.0)
       reline (>= 0.6.0)
     public_suffix (7.0.5)
-    puma (8.1.0)
+    puma (8.1.4)
       nio4r (~> 2.0)
     pundit (2.5.2)
       activesupport (>= 3.0.0)
     racc (1.8.1)
-    rack (3.2.8)
+    rack (3.2.9)
     rack-session (2.1.2)
       base64 (>= 0.1.0)
       rack (>= 3.0.0)
@@ -667,10 +667,10 @@ GEM
       crack (>= 0.3.2)
       hashdiff (>= 0.4.0, < 2.0.0)
     websocket (1.2.11)
-    websocket-driver (0.8.2)
+    websocket-driver (0.9.2)
       base64
-      websocket-extensions (>= 0.1.0)
-    websocket-extensions (0.1.5)
+      websocket-extensions (>= 0.2.0)
+    websocket-extensions (0.3.0)
     with_advisory_lock (7.6.0)
       activerecord (>= 7.2)
     xpath (3.2.0)

@@ -30,13 +30,19 @@ Layout/EndAlignment:
   Enabled: true
   EnforcedStyleAlignWith: keyword
 
+Layout/EmptyLineBetweenDefs:
+  Enabled: true
+  DefLikeMacros: [test]
+
 Metrics/AbcSize:
   Max: 35
 
 Metrics/CyclomaticComplexity:
+  Enabled: true
   Max: 10
 
 Metrics/PerceivedComplexity:
+  Enabled: true
   Max: 10
 
 Metrics/MethodLength:

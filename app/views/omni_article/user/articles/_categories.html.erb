@@ -1,0 +1,23 @@
+<% primary_tags = (tags.first(3) + [current_tag]).compact.uniq %>
+<% more_tags = tags - primary_tags %>
+<nav class="article-directory-categories py-2" aria-label="<%= t("omni_article.article_category") %>">
+  <div class="article-directory-tabs d-flex align-items-center gap-1<%= " with-more" if more_tags.any? %>">
+    <% [nil, *primary_tags].each do |name| %>
+      <%= link_to name || t("omni_article.all_categories"),
+        url_for(request.query_parameters.except("page", "tag").merge(tag: name).compact),
+        class: "text-truncate", aria: { current: name == current_tag ? "page" : nil }, title: name %>
+    <% end %>
+  </div>
+  <% if more_tags.any? %>
+    <details class="article-directory-more">
+      <summary class="d-flex align-items-center gap-1" aria-label="<%= t("omni_article.more_categories") %>">
+        <%= t("omni_article.more") %>
+      </summary>
+      <div class="article-directory-options mt-2 bg-white">
+        <% more_tags.each do |name| %>
+          <%= link_to name, url_for(request.query_parameters.except("page").merge(tag: name)) %>
+        <% end %>
+      </div>
+    </details>
+  <% end %>
+</nav>

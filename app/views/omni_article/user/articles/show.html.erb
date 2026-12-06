@@ -1,11 +1,23 @@
 <%= content_for :title, @article.title %>
 
+<% content_for :head_additions do %>
+  <%= tag.style nonce: content_security_policy_nonce, data: { turbo_track: "dynamic" } do %>
+    @media (max-width: 767px) {
+      .article-detail-title {
+        font-size: 26px;
+        line-height: 1.35;
+      }
+    }
+  <% end %>
+<% end %>
+
 <%= render "omni_article/user/articles/wechat_web_config", article: @article if browser.wechat? %>
 <% ui_settings = OmniArticle::Article::UiSettings.new(@article.custom_settings) %>
 
 <section>
   <div class="card">
     <div class="card-body">
+      <%= tag.h1 @article.title, class: "article-detail-title text-wrap mb-3" if omni_article_show_detail_title?(@article) %>
       <%= render_rich_text @article.content %>
     </div>
   </div>
