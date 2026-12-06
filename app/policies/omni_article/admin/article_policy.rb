@@ -10,6 +10,10 @@ module OmniArticle
         (!user.respond_to?(:has_permission?) || user.has_permission?("cms:write", owner))
     end
 
+    def upload_document?
+      owner.respond_to?(:omni_article_documents) && new?
+    end
+
     def show?
       record.owner == owner && index?
     end

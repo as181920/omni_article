@@ -9,7 +9,7 @@ GIT
 
 GIT
   remote: git@gitlab.dd-life.com:corp.front_end/easy_style_engine.git
-  revision: 2bc066741342504380b6e0f7f115b6bc71f6d636
+  revision: d9256005bf2e0df2698989f66c37621efccd6e96
   branch: main
   specs:
     easy_style (0.3.0)
@@ -132,7 +132,7 @@ GIT
 
 GIT
   remote: git@gitlab.dd-life.com:shared/tenant_auth.git
-  revision: fb7bb4ace99f81bd508f1cdce8c81964e6a540fb
+  revision: 33e97889bb9db89100e786353b8925001befcb70
   branch: main
   specs:
     tenant_auth (0.3.0)
@@ -191,7 +191,7 @@ GIT
 
 GIT
   remote: git@gitlab.dd-life.com:weixin.open/wechat_open_platform_proxy.git
-  revision: 733a6482ef497615e75a38f731cbecda98278de9
+  revision: 7b288b1232b266a40a60042e0fbf65828c555891
   branch: master
   specs:
     wechat_open_platform_proxy (0.1.1)
@@ -230,6 +230,8 @@ PATH
       pundit
       rails (>= 8.1.4)
       ransack (~> 6.1)
+      ruby_llm (~> 2.0)
+      rubyzip (~> 3.0)
 
 GEM
   remote: https://rubygems.org/
@@ -376,6 +378,8 @@ GEM
       multipart-post (~> 2.0)
     faraday-net_http (3.5.0)
       net-http (~> 0.5)
+    faraday-retry (2.4.0)
+      faraday (~> 2.0)
     ffi (1.17.4-x86_64-linux-gnu)
     formatador (1.2.3)
       reline
@@ -633,10 +637,22 @@ GEM
       ffi (~> 1.12)
       logger
     ruby2_keywords (0.0.5)
+    ruby_llm (2.2.2)
+      base64
+      faraday (>= 1.10.0, != 2.0.0)
+      faraday-multipart (>= 1)
+      faraday-net_http (>= 1)
+      faraday-retry (>= 1)
+      json (< 4)
+      logger
+      marcel (>= 1.0, < 3)
+      schematist (~> 1.1)
+      zeitwerk (~> 2)
     rubyzip (3.7.0)
     rucaptcha (3.4.0-x86_64-linux)
       railties (>= 3.2)
       rb_sys (>= 0.9.105)
+    schematist (1.1.0)
     securerandom (0.4.1)
     selenium-webdriver (4.52.0)
       base64 (~> 0.2)

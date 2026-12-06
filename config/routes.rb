@@ -9,6 +9,7 @@ OmniArticle::Engine.routes.draw do
   end
 
   namespace :admin do
+    resources :attachment_uploads, only: :create, defaults: { format: :json }
     namespace :selections do
       resources :articles, param: :uid, only: %i[index show], defaults: { format: :json }
     end
@@ -26,7 +27,10 @@ OmniArticle::Engine.routes.draw do
       resources :articles, param: :uid, only: %i[index show], controller: "owner_articles"
     end
 
-    resources :tenants, param: :uid, only: [], concerns: :article_container
+    resources :tenants, param: :uid, only: [] do
+      resource :article_ai_guidance, path: "articles/ai_guidance", controller: "articles/ai_guidances", only: %i[show create]
+      concerns :article_container
+    end
     resources :organizations, param: :uid, only: [], concerns: :article_container
     resources :articles, param: :uid, only: %i[show]
   end

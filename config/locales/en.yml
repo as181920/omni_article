@@ -3,6 +3,10 @@ en:
   omni_article:
     article_not_found: "Article not found."
     article_list_entry: "Article list entry"
+    attachment_upload:
+      missing: "Choose a file to upload."
+      too_large: "Choose a file of 25 MB or less."
+      unsupported: "Choose a PDF, ZIP, Word (.docx), Excel (.xlsx), or PowerPoint (.pptx) file."
     engine: "Article Platform"
     welcome: "Welcome"
     loading: "Loading..."
@@ -44,6 +48,16 @@ en:
     none: "None"
     not_set: "Not set"
     not_exist: "Not exist"
+    no_search_matches: "No matches found"
+    ai_guidance:
+      label: "AI insights"
+      ask: "Ask AI"
+      errors:
+        not_found: "AI insights are disabled."
+        bad_request: "Invalid category."
+        too_many_requests: "Too many requests. Please try again later."
+    search_all_categories: "Search all categories"
+    clear_search: "Clear search"
     article_category: "Category"
     all_categories: "All"
     more_categories: "More categories"

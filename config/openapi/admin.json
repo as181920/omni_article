@@ -4,7 +4,7 @@
   "info": {
     "title": "OmniArticle Admin API",
     "version": "2026-11-19",
-    "description": "Article selection and rich-text preview with the same permissions as the admin article list."
+    "description": "Article selection, rich-text preview and document uploads for article editors."
   },
   "servers": [
     {
@@ -28,6 +28,9 @@
     }
   },
   "paths": {
+    "/admin/attachment_uploads": {
+      "$ref": "./paths/admin_attachment_uploads.json"
+    },
     "/admin/selections/articles": {
       "$ref": "./paths/admin_article_selections.json"
     },

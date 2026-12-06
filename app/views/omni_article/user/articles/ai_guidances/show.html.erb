@@ -1,0 +1,15 @@
+<%= turbo_frame_tag "omni-article-search-guidance" do %>
+  <% if @result %>
+    <details open>
+      <summary class="d-flex align-items-center justify-content-between gap-2 text-secondary cursor-pointer marker-none">
+        <%= render "omni_article/user/articles/ai_guidances/label" %>
+      </summary>
+      <p class="article-guidance-text text-wrap mt-2 mb-0"><%= @result.guidance %></p>
+      <ul class="ps-3 mt-2 mb-1 text-wrap">
+        <% @result.sources.each do |article| %>
+          <li><%= link_to article.title.presence || article.uid, article_path(article.uid), class: "text-link", data: { turbo_frame: "_top" } %></li>
+        <% end %>
+      </ul>
+    </details>
+  <% end %>
+<% end %>

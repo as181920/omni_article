@@ -34,6 +34,126 @@ module OmniArticle
       assert_response :success
     end
 
+    test "anonymous keyword search ranks title before summary and respects owner, tag and explicit sorting" do
+      @article.update!(title: "Aqua 20%", tag_list: "series")
+      summary_match = Article.create!(owner: @tenant, title: "Additive", summary: "AQUA 20%", content: "Detail", tag_list: "series")
+      Article.create!(owner: @tenant, title: "Aqua 200", content: "Detail", tag_list: "series")
+      Article.create!(owner: @tenant, title: "Aqua 20% other", content: "Detail", tag_list: "other")
+      @organization_article.update!(title: "Aqua 20% org", tag_list: "series")
+      query = { keyword: " aqua 20% ", tag: "series" }
+      get user_tenant_articles_path(@tenant.uid), params: query, as: :json
+
+      assert_equal [@article.uid, summary_match.uid], response.parsed_body.pluck("uid")
+
+      get user_tenant_articles_path(@tenant.uid), params: query.merge(q: { s: "title asc" }), as: :json
+
+      assert_equal [summary_match.uid, @article.uid], response.parsed_body.pluck("uid")
+
+      get user_organization_articles_path(@organization.uid), params: query, as: :json
+
+      assert_equal [@organization_article.uid], response.parsed_body.pluck("uid")
+    end
+
+    test "search form preserves the current keyword and category and starts from the first page" do
+      path = user_tenant_articles_path(@tenant.uid)
+      get path, params: { keyword: "Primer", tag: "series", page: 2 }
+
+      assert_select "form[role=search][method=get][action=?] input[type=search][name=keyword][value=Primer]", path
+      assert_select "form input[type=hidden][name=tag][value=series]"
+      assert_select "form input[name=page]", count: 0
+    end
+
+    test "keyword and category survive lazy pagination and switching categories" do
+      @article.update!(title: "Primer", tag_list: "series")
+      Article.create!(owner: @tenant, title: "Primer II", content: "Detail", tag_list: "series")
+      path = user_tenant_articles_path(@tenant.uid)
+      query = { keyword: "Primer", tag: "series", per: 1 }
+      get path, params: query
+
+      assert_select "nav a[href=?]", user_tenant_articles_path(@tenant.uid, query.except(:tag)), text: I18n.t("omni_article.all_categories")
+      assert_select "turbo-frame[loading=lazy][src=?]", user_tenant_articles_path(@tenant.uid, query.merge(page: 2))
+
+      get path, params: query.merge(page: 2), headers: { "Turbo-Frame" => "owner_articles_page_2" }
+
+      assert_select "turbo-frame#owner_articles_page_2 .article-card-title", text: @article.title
+    end
+
+    test "empty results can broaden the category or clear the keyword" do
+      path = user_tenant_articles_path(@tenant.uid)
+      get path, params: { keyword: "Primer", tag: "series" }
+
+      assert_select "p", text: I18n.t("omni_article.no_search_matches")
+      assert_select "a[href=?]", user_tenant_articles_path(@tenant.uid, keyword: "Primer"), text: I18n.t("omni_article.search_all_categories")
+
+      get path, params: { keyword: "Primer" }
+
+      assert_select "a[href=?]", path, text: I18n.t("omni_article.clear_search")
+    end
+
+    test "blank keyword preserves ordinary browsing" do
+      get user_tenant_articles_path(@tenant.uid), params: { keyword: "  " }
+
+      assert_select ".article-card-title", text: @article.title
+    end
+
+    test "signed-in search loads article guidance only on the first page of matching tenant articles" do
+      @tenant.create_ext_info!(ai_content_search_enabled: true)
+      @article.update!(title: "Primer", tag_list: "series")
+      Article.create!(owner: @tenant, title: "Primer II", content: "Detail", tag_list: "series")
+      sign_in_as user_auth_users(:one)
+      path = user_tenant_articles_path(@tenant.uid)
+      query = { keyword: "Primer", tag: "series", per: 1 }
+
+      get path, params: query
+
+      frame = css_select("turbo-frame#omni-article-search-guidance").sole
+      url = URI.parse(frame["src"])
+
+      assert_equal user_tenant_article_ai_guidance_path(@tenant.uid), url.path
+      assert_equal [query[:keyword], query[:tag]], Rack::Utils.parse_query(url.query).values_at("keyword", "tag")
+
+      get path, params: query.merge(page: 2)
+
+      assert_select "section.article-search-guidance", count: 0
+    end
+
+    test "article guidance is omitted for an empty search result or an organization" do
+      @tenant.create_ext_info!(ai_content_search_enabled: true)
+      sign_in_as user_auth_users(:one)
+      get user_tenant_articles_path(@tenant.uid), params: { keyword: "Nothing here" }
+
+      assert_select "section.article-search-guidance", count: 0
+
+      get user_organization_articles_path(@organization.uid), params: { keyword: @organization_article.title }
+
+      assert_select "section.article-search-guidance", count: 0
+    end
+
+    test "anonymous searches and tenants with AI disabled do not request guidance" do
+      @tenant.create_ext_info!(ai_content_search_enabled: true)
+      path = user_tenant_articles_path(@tenant.uid)
+      query = { keyword: @article.title }
+
+      get path, params: query
+
+      assert_select "turbo-frame#omni-article-search-guidance", count: 0
+
+      @tenant.ext_info.update!(ai_content_search_enabled: false)
+      sign_in_as user_auth_users(:one)
+      get path, params: query
+
+      assert_select "section.article-search-guidance", count: 0
+    end
+
+    test "category back links use EasyStyle with the owner's directory as the fallback" do
+      [user_tenant_articles_path(@tenant.uid), user_organization_articles_path(@organization.uid)].each do |path|
+        get path, params: { tag: "products", keyword: "Primer", page: 2 }, headers: { "Referer" => "http://www.example.com/diywp/catalog" }
+
+        assert_select "header a[data-controller=back-link][data-back-link-referrer-value=true][href=?][aria-label=?]",
+          "#{path}?keyword=Primer", I18n.t("omni_article.back")
+      end
+    end
+
     test "tag navigation is scoped to the owner and resets pagination" do
       @article.update!(tag_list: "news")
       @organization_article.update!(tag_list: "internal")

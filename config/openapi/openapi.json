@@ -13,6 +13,16 @@
     }
   ],
   "security": [],
+  "components": {
+    "securitySchemes": {
+      "userAuthorization": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "UserAuth PlainUserToken or PlainUserCode. An authenticated browser session is also accepted."
+      }
+    }
+  },
   "paths": {
     "/discovery/articles/{uid}": {
       "$ref": "./openapi/paths/discovery_article_show.json"
@@ -25,6 +35,9 @@
     },
     "/user/tenants/{tenant_uid}/articles": {
       "$ref": "./openapi/paths/user_tenant_articles.json"
+    },
+    "/user/tenants/{tenant_uid}/articles/ai_guidance": {
+      "$ref": "./openapi/paths/user_tenant_article_ai_guidance.json"
     },
     "/user/tenants/{tenant_uid}/articles/{uid}": {
       "$ref": "./openapi/paths/user_tenant_article_show.json"

@@ -1,6 +1,10 @@
 ---
 zh-CN:
   omni_article:
+    attachment_upload:
+      missing: "请选择要上传的文件。"
+      too_large: "请选择不超过 25 MB 的文件。"
+      unsupported: "请选择 PDF、ZIP、Word（.docx）、Excel（.xlsx）或 PowerPoint（.pptx）文件。"
     article_not_found: "文章不存在。"
     article_list_entry: "文章列表入口"
     engine: "文章平台"
@@ -44,6 +48,16 @@ zh-CN:
     none: "无"
     not_set: "未设置"
     not_exist: "不存在"
+    no_search_matches: "没有找到匹配的内容"
+    ai_guidance:
+      label: "AI 参考"
+      ask: "问 AI"
+      errors:
+        not_found: "AI 参考未启用。"
+        bad_request: "分类参数无效。"
+        too_many_requests: "请求过于频繁，请稍后重试。"
+    search_all_categories: "在全部分类中搜索"
+    clear_search: "清除搜索"
     article_category: "分类"
     all_categories: "全部"
     more_categories: "更多分类"

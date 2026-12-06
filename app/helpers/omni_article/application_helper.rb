@@ -1,5 +1,9 @@
 module OmniArticle
   module ApplicationHelper
+    def omni_article_cover_thumbnail_url(icon)
+      cdn_url(icon.variable? ? icon.variant(resize_to_fill: [80, 80]) : icon)
+    end
+
     def article_list_url(owner)
       case owner
       when TenantAuth::Tenant

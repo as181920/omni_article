@@ -1,0 +1,69 @@
+{
+  "parameters": [
+    { "name": "tenant_uid", "in": "path", "required": true, "schema": { "type": "string" } }
+  ],
+  "get": {
+    "summary": "Render AI guidance from matching articles for this tenant",
+    "security": [{ "userAuthorization": [] }],
+    "parameters": [
+      { "name": "keyword", "in": "query", "required": true, "schema": { "type": "string", "maxLength": 160 } },
+      { "name": "tag", "in": "query", "schema": { "type": "string" } },
+      { "name": "stream_id", "in": "query", "description": "Optional client target for streaming the answer to the current user's page.", "schema": { "type": "string", "pattern": "^omni-article-guidance-[0-9a-f]{24}$" } }
+    ],
+    "responses": {
+      "200": { "description": "A Turbo Frame containing the answer and its article sources, or an empty frame if no answer is available.", "content": { "text/html": { "schema": { "type": "string" } } } },
+      "302": { "description": "Redirect to sign in or to the suspended tenant notice." },
+      "400": { "description": "Invalid tag parameter." },
+      "404": { "description": "Tenant unavailable or AI search assistance disabled." },
+      "429": { "description": "Too many requests." }
+    }
+  },
+  "post": {
+    "summary": "Generate an answer from up to six articles matching the keyword and optional tag",
+    "description": "Send Accept: application/json for a JSON response. Browser session requests require the Rails authenticity token. Sources are limited to this tenant's article search.",
+    "security": [{ "userAuthorization": [] }],
+    "requestBody": {
+      "required": true,
+      "content": {
+        "application/json": { "schema": { "$ref": "../components/schemas/article_search_query.json" } },
+        "application/x-www-form-urlencoded": { "schema": { "$ref": "../components/schemas/article_search_query.json" } }
+      }
+    },
+    "responses": {
+      "200": {
+        "description": "Answer and article links, or the rendered Turbo Frame when requesting HTML.",
+        "content": {
+          "text/html": { "schema": { "type": "string" } },
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": ["guidance", "sources"],
+              "properties": {
+                "guidance": { "type": "string" },
+                "sources": {
+                  "type": "array", "maxItems": 6,
+                  "items": {
+                    "type": "object",
+                    "required": ["title", "source_type", "url"],
+                    "properties": {
+                      "title": { "type": "string" },
+                      "source_type": { "const": "article" },
+                      "url": { "type": "string", "format": "uri-reference" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "204": { "description": "No matches or no model answer available for the JSON request." },
+      "302": { "description": "Redirect for unauthenticated HTML requests or suspended tenants." },
+      "400": { "description": "Invalid tag parameter." },
+      "401": { "description": "User authentication required." },
+      "404": { "description": "Tenant unavailable or AI search assistance disabled." },
+      "422": { "description": "Missing or invalid browser session CSRF token." },
+      "429": { "description": "Too many requests." }
+    }
+  }
+}

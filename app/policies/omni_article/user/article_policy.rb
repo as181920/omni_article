@@ -8,6 +8,10 @@ module OmniArticle
       true
     end
 
+    def search_guidance?
+      user.present?
+    end
+
     class Scope < ApplicationPolicy::Scope
       def resolve
         scope.all

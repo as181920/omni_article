@@ -1,0 +1,8 @@
+{
+  "type": "object",
+  "required": ["keyword"],
+  "properties": {
+    "keyword": { "type": "string", "maxLength": 160 },
+    "tag": { "type": "string" }
+  }
+}

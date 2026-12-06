@@ -40,6 +40,15 @@ module OmniArticle
       assert ui_settings.show_history_nav
     end
 
+    test "search by keyword normalizes raw input and preserves the article scope" do
+      keyword = "涂" * Article::MAX_SEARCH_KEYWORD_LENGTH
+      article = omni_article_articles(:one)
+      article.update!(summary: keyword)
+      omni_article_articles(:two).update!(title: keyword)
+
+      assert_equal [article], Article.where(owner: @tenant).search_by_keyword("  #{keyword}料  ").to_a
+    end
+
     test "should acts as taggable on tags" do
       article = omni_article_articles(:one)
 

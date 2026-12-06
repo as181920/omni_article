@@ -1,0 +1,25 @@
+<%# locals: (owner:, keyword:, tag:) %>
+<% if owner.is_a?(TenantAuth::Tenant) && owner.ai_content_search_enabled? && (current_user || respond_to?(:easy_agent)) %>
+  <section class="article-search-guidance border-bottom-light mt-2 mb-2 pb-1" aria-label="<%= t("omni_article.ai_guidance.label") %>">
+    <% if current_user %>
+      <% stream_id = "omni-article-guidance-#{SecureRandom.hex(12)}" %>
+      <%= turbo_stream_from owner, current_user, stream_id %>
+      <%= turbo_frame_tag "omni-article-search-guidance", class: "d-block", loading: :lazy,
+        src: user_tenant_article_ai_guidance_path(owner.uid, keyword:, tag:, stream_id:), aria: { live: "polite" } do %>
+        <%= render "omni_article/user/articles/ai_guidances/label" %>
+        <div id="<%= stream_id %>" class="article-guidance-preview article-guidance-text mt-2 text-wrap">
+          <div role="status" aria-label="<%= t("omni_article.loading") %>">
+            <%= render "easy_style/shared/loading_content" %>
+          </div>
+        </div>
+      <% end %>
+    <% end %>
+    <% if respond_to?(:easy_agent) %>
+      <%= link_to easy_agent.user_tenant_assistant_path(owner.uid, prompt: keyword),
+        class: "d-inline-flex align-items-center gap-1 text-link py-2", data: { turbo_frame: "_top" } do %>
+        <%= t("omni_article.ai_guidance.ask") %>
+        <%= inline_svg_tag "easy_style/icon_arrow_right.svg", width: 14, height: 14 %>
+      <% end %>
+    <% end %>
+  </section>
+<% end %>

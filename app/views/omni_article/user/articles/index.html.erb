@@ -1,6 +1,7 @@
 <%= content_for :title, [article_owner.name, params[:tag].presence].compact.join(" - ") %>
 
 <% content_for :head_additions do %>
+  <%= javascript_import_module_tag "easy_style/stimulus" %>
   <%= tag.style nonce: content_security_policy_nonce, data: { turbo_track: "dynamic" } do %>
     .article-directory {
       min-height: 100vh;
@@ -18,6 +19,7 @@
     .article-directory-bar h1 { grid-column: 2; text-align: center; font-size: 1.05rem; }
     .article-directory-parent { min-height: 44px; }
 
+    .article-directory-search input { min-width: 0; }
     .article-directory-categories { position: relative; }
     .article-directory-tabs { flex-wrap: wrap; }
     .article-directory-tabs.with-more { padding-inline-end: 4.25rem; }
@@ -45,7 +47,7 @@
       cursor: pointer;
     }
     .article-directory-more summary::-webkit-details-marker { display: none; }
-    .article-directory-more summary::after {
+    .article-directory-more summary::after, .article-search-guidance summary::after {
       content: "";
       width: .4rem;
       height: .4rem;
@@ -53,7 +55,9 @@
       border-width: 0 1px 1px 0;
       transform: translateY(-1px) rotate(45deg);
     }
-    .article-directory-more[open] summary::after { transform: translateY(2px) rotate(225deg); }
+    .article-directory-more[open] summary::after, .article-search-guidance details[open] summary::after {
+      transform: translateY(2px) rotate(225deg);
+    }
     .article-directory-options {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
@@ -71,6 +75,10 @@
       overflow-wrap: anywhere;
     }
     .article-directory-options a:hover, .article-directory-tabs a:hover { background: var(--bg-gray); }
+
+    .article-search-guidance:not(:has(.article-guidance-label, a)) { display: none; }
+    .article-guidance-text { white-space: pre-line; line-height: 1.5; }
+    .article-guidance-preview { block-size: 6rem; overflow-y: auto; }
 
     .article-card-large { display: block; }
     .article-directory-card {
@@ -99,7 +107,8 @@
     <div class="article-directory-bar mx-auto px-3">
       <% if params[:tag].present? %>
         <%= link_to url_for(request.query_parameters.except("page", "tag")),
-          class: "article-directory-parent d-inline-flex align-items-center text-secondary", aria: { label: t("omni_article.back_list") } do %>
+          class: "article-directory-parent d-inline-flex align-items-center text-secondary",
+          data: { controller: "back-link", back_link_referrer_value: true }, aria: { label: t("omni_article.back") } do %>
           <%= inline_svg_tag "easy_style/icon_arrow_left.svg" %>
         <% end %>
       <% end %>
@@ -108,11 +117,31 @@
   </header>
 
   <div class="article-directory-inner mx-auto px-3 pb-3">
+    <%= form_with url: request.path, method: :get, html: { role: "search" }, class: "article-directory-search d-flex gap-2 pt-3 pb-2" do |form| %>
+      <% URI.decode_www_form(request.query_parameters.slice("tag", "locale", "per", "q").to_query).each do |name, value| %>
+        <%= hidden_field_tag name, value, id: nil %>
+      <% end %>
+      <%= form.search_field :keyword, value: @keyword, maxlength: OmniArticle::Article::MAX_SEARCH_KEYWORD_LENGTH,
+        class: "form-control flex-grow-1", placeholder: t("omni_article.search"), aria: { label: t("omni_article.search") } %>
+      <%= form.button t("omni_article.search"), name: nil, class: "btn btn-outline-secondary flex-shrink-0" %>
+    <% end %>
     <% if @tags.present? || params[:tag].present? %>
       <%= render "omni_article/user/articles/categories", tags: Array(@tags), current_tag: params[:tag].presence %>
     <% end %>
     <% if @articles.present? %>
+      <% if @keyword.present? && @articles.first_page? && params[:q].blank? && !turbo_frame_request? %>
+        <%= render "omni_article/user/articles/search_guidance", owner: article_owner, keyword: @keyword, tag: params[:tag].presence %>
+      <% end %>
       <%= render "omni_article/user/articles/list", articles: @articles %>
+    <% elsif @keyword.present? %>
+      <div class="text-center py-3">
+        <p class="text-secondary"><%= t("omni_article.no_search_matches") %></p>
+        <% if params[:tag].present? %>
+          <%= link_to t("omni_article.search_all_categories"), url_for(request.query_parameters.except("tag", "page")) %>
+        <% else %>
+          <%= link_to t("omni_article.clear_search"), url_for(request.query_parameters.except("keyword", "page")) %>
+        <% end %>
+      </div>
     <% else %>
       <%= render "easy_style/mobile/shared/no_more" %>
     <% end %>

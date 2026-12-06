@@ -17,7 +17,14 @@
         <tr class="text-align-center">
           <%= tag.th article.id, scope: "row", class: "py-3" %>
 
-          <%= tag.td article.title, class: "text-start text-wrap" %>
+          <td class="text-start text-wrap">
+            <div class="d-flex align-items-center gap-2">
+              <% if article.icon.attached? %>
+                <%= image_tag omni_article_cover_thumbnail_url(article.icon), alt: "", size: 40, loading: "lazy", class: "rounded object-fit-cover" %>
+              <% end %>
+              <%= tag.span article.title, class: "min-w-0" %>
+            </div>
+          </td>
 
           <%= tag.td class: "text-start text-wrap" do %>
             <%= simple_format(truncate(article.summary.to_s, length: 80), {}, wrapper_tag: "div") %>

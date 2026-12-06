@@ -20,6 +20,8 @@
         controller: "form",
         form_image_upload_url_value: rich_text_image_upload_url,
         form_image_list_url_value: rich_text_image_list_url,
+        form_file_upload_url_value: (admin_attachment_uploads_path if policy([:omni_article, :admin, article]).upload_document?),
+        form_document_types_value: OmniArticle::AttachmentUpload.document_types,
         form_language_url_value: rich_text_language_url,
         form_locale_value: rich_text_language
       },

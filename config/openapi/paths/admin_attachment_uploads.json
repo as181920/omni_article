@@ -1,0 +1,40 @@
+{
+  "post": {
+    "summary": "Upload a document for a link in an article",
+    "description": "Requires article write permission for the signed-in tenant or organization. An existing article is optional. Browser sessions must send the CSRF token.",
+    "requestBody": {
+      "required": true,
+      "content": {
+        "multipart/form-data": {
+          "schema": {
+            "type": "object",
+            "required": ["file"],
+            "properties": {
+              "file": { "type": "string", "format": "binary", "description": "PDF, ZIP, DOCX, XLSX or PPTX, up to 25 MiB." }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "201": {
+        "description": "Permanent download link for this file.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": ["location"],
+              "properties": { "location": { "type": "string", "format": "uri" } }
+            }
+          }
+        }
+      },
+      "401": { "description": "Authentication required" },
+      "403": { "description": "Article write permission is required" },
+      "422": {
+        "description": "A file is required, exceeds the size limit, or has an unsupported format.",
+        "content": { "application/json": { "schema": { "$ref": "../components/schemas/error.json" } } }
+      }
+    }
+  }
+}

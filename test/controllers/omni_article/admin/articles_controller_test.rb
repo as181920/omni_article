@@ -21,6 +21,16 @@ module OmniArticle
       assert_select "div.table-responsive[data-controller='table-responsive'] table.table[data-table-responsive-target='table']", count: 1
     end
 
+    test "index shows an optional thumbnail in the title column" do
+      uncovered = Article.create!(owner: @owner, title: "Without a cover", content: "<p>Article</p>")
+
+      get admin_articles_path
+
+      assert_select "thead th", count: 7
+      assert_select "tbody td:nth-child(2) img[width='40'][height='40'] + span", text: @article.title
+      assert_select "tbody td:nth-child(2) span:only-child", text: uncovered.title
+    end
+
     test "should get new" do
       get url_for(%i[new admin article])
 

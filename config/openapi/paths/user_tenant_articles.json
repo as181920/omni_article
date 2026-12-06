@@ -26,6 +26,15 @@
         "example": "展厅动态"
       },
       {
+        "name": "keyword",
+        "in": "query",
+        "description": "Case-insensitive literal substring in the title or summary. Title matches sort first, newest ID first within each group, unless an explicit sort is supplied. Can be combined with tag.",
+        "schema": {
+          "type": "string",
+          "maxLength": 160
+        }
+      },
+      {
         "name": "q[s]",
         "in": "query",
         "description": "Sort expression, e.g. updated_at desc",

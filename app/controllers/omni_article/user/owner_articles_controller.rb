@@ -11,10 +11,9 @@ module OmniArticle
     def index
       articles = policy_scope([:omni_article, :user, Article]).where(owner: article_owner)
       @tags = articles.frequent_tag_list_for(owner: article_owner, limit: nil) if request.format.html? && !turbo_frame_request?
-      @q = articles
-        .then { |scope| params[:tag].present? ? scope.tagged_with(params[:tag]) : scope }
-        .then { |scope| params[:q].is_a?(ActionController::Parameters) && params[:q][:s].present? ? scope : scope.order(id: :desc) }
-        .ransack(params[:q])
+      articles = articles.tagged_with(params[:tag]) if params[:tag].present?
+      @keyword = Article.normalize_search_keyword(params[:keyword])
+      @q = articles.search_by_keyword(@keyword).ransack(params[:q])
       @articles = @q.result.with_attached_icon.page(params[:page]).per(params[:per] || 10)
 
       render "omni_article/user/articles/index"

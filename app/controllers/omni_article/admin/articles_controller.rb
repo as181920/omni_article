@@ -10,7 +10,7 @@ module OmniArticle
       @q = policy_scope([:omni_article, :admin, Article])
         .then { |scope| params[:q].is_a?(ActionController::Parameters) && params[:q][:s].present? ? scope : scope.order(id: :desc) }
         .ransack(params[:q])
-      @articles = @q.result
+      @articles = @q.result.with_attached_icon
         .select(:id, :uid, :title, :summary, :owner_type, :owner_id, :created_at, :updated_at)
         .page(params[:page]).per(params[:per] || 10)
     end
