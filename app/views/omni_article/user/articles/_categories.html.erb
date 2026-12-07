@@ -1,7 +1,7 @@
 <% primary_tags = tags.first(3) %>
 <% more_tags = tags.drop(primary_tags.size) %>
 <% query = request.query_parameters.except("page", "tag", "categories") %>
-<nav class="article-directory-categories py-2" aria-label="<%= t("omni_article.article_category") %>">
+<nav class="article-directory-categories" aria-label="<%= t("omni_article.article_category") %>">
   <div class="article-directory-tabs d-flex align-items-center gap-1<%= " with-more" if more_tags.any? %>">
     <% [nil, *primary_tags].each do |name| %>
       <%= link_to name || t("omni_article.all_categories"), url_for(query.merge(tag: name).compact),
