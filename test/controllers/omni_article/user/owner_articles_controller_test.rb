@@ -202,6 +202,16 @@ module OmniArticle
       assert_select "details:not([open]) a", count: 8
     end
 
+    test "expanding categories keeps the selection in the quick links without repeating any in the grid" do
+      @article.update!(tag_list: %w[alpha beta delta gamma theta zeta])
+      get user_tenant_articles_path(@tenant.uid), params: { tag: "theta", categories: "expanded" }
+
+      assert_select ".article-directory-tabs a[aria-current=page]", text: "theta", count: 1
+      assert_select "details[open] summary + .article-directory-options" do |grid|
+        assert_equal %w[gamma zeta], grid.first.css("a").map(&:text)
+      end
+    end
+
     test "should render filtered tenant article index by tag" do
       @article.update!(tag_list: "news")
       @organization_article.update!(tag_list: "platform")

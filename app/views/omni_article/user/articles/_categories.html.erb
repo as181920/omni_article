@@ -2,17 +2,17 @@
 <% more_tags = tags - primary_tags %>
 <% query = request.query_parameters.except("page", "tag", "categories") %>
 <nav class="article-directory-categories py-2" aria-label="<%= t("omni_article.article_category") %>">
-  <div class="article-directory-tabs d-flex align-items-center gap-1<%= " with-more" if more_tags.any? %>">
+  <span class="article-directory-tabs">
     <% [nil, *primary_tags].each do |name| %>
-      <%= link_to name || t("omni_article.all_categories"),
-        url_for(query.merge(tag: name).compact),
+      <%= link_to name || t("omni_article.all_categories"), url_for(query.merge(tag: name).compact),
         class: "text-truncate", aria: { current: name == current_tag ? "page" : nil }, title: name %>
     <% end %>
-  </div>
+  </span>
   <% if more_tags.any? %>
     <%= tag.details class: "article-directory-more", open: expanded do %>
-      <summary class="d-flex align-items-center gap-1" aria-label="<%= t("omni_article.more_categories") %>">
-        <%= t("omni_article.more") %>
+      <summary class="d-inline-flex align-items-center gap-1">
+        <span class="when-closed"><%= t("omni_article.more") %></span>
+        <span class="when-open"><%= t("omni_article.collapse") %></span>
       </summary>
       <div class="article-directory-options mt-2 bg-white">
         <% more_tags.each do |name| %>

@@ -20,16 +20,18 @@
     .article-directory-parent { min-height: 44px; }
 
     .article-directory-search input { min-width: 0; }
-    .article-directory-categories { position: relative; }
-    .article-directory-tabs { flex-wrap: wrap; }
-    .article-directory-tabs.with-more { padding-inline-end: 4.25rem; }
+    .article-directory-more { display: inline; }
+    .article-directory-more[open] .when-closed,
+    .article-directory-more:not([open]) .when-open { display: none; }
     .article-directory-tabs a, .article-directory-more summary, .article-directory-options a {
       text-decoration: none;
       color: var(--text-secondary);
       font-size: .9rem;
     }
     .article-directory-tabs a {
-      max-width: 12rem;
+      display: inline-block;
+      vertical-align: middle;
+      max-width: min(12rem, 100%);
       padding: .625rem;
       border-radius: var(--radius-sm);
     }
@@ -39,9 +41,7 @@
       background: var(--bg-gray);
     }
     .article-directory-more summary {
-      position: absolute;
-      inset-inline-end: 0;
-      top: .5rem;
+      vertical-align: middle;
       padding: .625rem .25rem;
       list-style: none;
       cursor: pointer;
@@ -70,6 +70,7 @@
       align-items: center;
       min-height: 44px;
       padding-inline: .75rem;
+      border-radius: var(--radius-sm);
       overflow-wrap: anywhere;
     }
     .article-directory-options a:hover, .article-directory-tabs a:hover { background: var(--bg-gray); }
