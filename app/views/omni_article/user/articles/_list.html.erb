@@ -7,7 +7,7 @@
     <%= turbo_frame_tag "owner_articles_page_#{articles.next_page}",
       target: "_top",
       loading: :lazy,
-      src: url_for(request.parameters.merge(page: articles.next_page)) do %>
+      src: url_for(request.parameters.except("categories").merge(page: articles.next_page)) do %>
       <%= render "easy_style/mobile/shared/loading_more" %>
     <% end %>
   <% else %>

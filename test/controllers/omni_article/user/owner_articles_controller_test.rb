@@ -56,11 +56,11 @@ module OmniArticle
 
     test "search form preserves the current keyword and category and starts from the first page" do
       path = user_tenant_articles_path(@tenant.uid)
-      get path, params: { keyword: "Primer", tag: "series", page: 2 }
+      get path, params: { keyword: "Primer", tag: "series", page: 2, categories: "expanded" }
 
       assert_select "form[role=search][method=get][action=?] input[type=search][name=keyword][value=Primer]", path
       assert_select "form input[type=hidden][name=tag][value=series]"
-      assert_select "form input[name=page]", count: 0
+      assert_select "form input[name=page], form input[name=categories]", count: 0
     end
 
     test "keyword and category survive lazy pagination and switching categories" do
@@ -68,7 +68,7 @@ module OmniArticle
       Article.create!(owner: @tenant, title: "Primer II", content: "Detail", tag_list: "series")
       path = user_tenant_articles_path(@tenant.uid)
       query = { keyword: "Primer", tag: "series", per: 1 }
-      get path, params: query
+      get path, params: query.merge(categories: "expanded")
 
       assert_select "nav a[href=?]", user_tenant_articles_path(@tenant.uid, query.except(:tag)), text: I18n.t("omni_article.all_categories")
       assert_select "turbo-frame[loading=lazy][src=?]", user_tenant_articles_path(@tenant.uid, query.merge(page: 2))
@@ -162,6 +162,33 @@ module OmniArticle
       assert_select "nav a[aria-current=page][href=?]", user_tenant_articles_path(@tenant.uid, tag: "news"), text: "news"
       assert_select "nav a[href=?]", user_tenant_articles_path(@tenant.uid), text: I18n.t("omni_article.all_categories")
       assert_select "nav a", text: "internal", count: 0
+    end
+
+    test "the directory starts expanded and a category entry can request the same view" do
+      @article.update!(tag_list: %w[first second third fourth])
+      path = user_tenant_articles_path(@tenant.uid)
+
+      get path
+
+      assert_select ".article-directory-more[open]"
+
+      get path, params: { tag: "first", categories: "expanded" }
+
+      assert_select ".article-directory-more[open]"
+      assert_select "nav a[href*=categories]", count: 0
+    end
+
+    test "search results and later pages start with categories collapsed" do
+      @article.update!(tag_list: %w[first second third fourth])
+      path = user_tenant_articles_path(@tenant.uid)
+
+      get path, params: { keyword: @article.title }
+
+      assert_select ".article-directory-more:not([open])"
+
+      get path, params: { page: 2 }
+
+      assert_select ".article-directory-more:not([open])"
     end
 
     test "popular categories and the active category stay visible while others remain accessible" do

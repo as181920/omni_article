@@ -61,8 +61,6 @@
     .article-directory-options {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
-      max-height: 40vh;
-      overflow-y: auto;
       padding: .25rem;
       border: 1px solid var(--color-border-subtle);
       border-radius: var(--radius-lg);
@@ -106,7 +104,7 @@
   <header class="bg-white border-bottom-light">
     <div class="article-directory-bar mx-auto px-3">
       <% if params[:tag].present? %>
-        <%= link_to url_for(request.query_parameters.except("page", "tag")),
+        <%= link_to url_for(request.query_parameters.except("page", "tag", "categories")),
           class: "article-directory-parent d-inline-flex align-items-center text-secondary",
           data: { controller: "back-link", back_link_referrer_value: true }, aria: { label: t("omni_article.back") } do %>
           <%= inline_svg_tag "easy_style/icon_arrow_left.svg" %>
@@ -126,7 +124,8 @@
       <%= form.button t("omni_article.search"), name: nil, class: "btn btn-outline-secondary flex-shrink-0" %>
     <% end %>
     <% if @tags.present? || params[:tag].present? %>
-      <%= render "omni_article/user/articles/categories", tags: Array(@tags), current_tag: params[:tag].presence %>
+      <%= render "omni_article/user/articles/categories", tags: Array(@tags), current_tag: params[:tag].presence,
+        expanded: params[:categories] == "expanded" || (params[:tag].blank? && @keyword.blank? && params[:q].blank? && @articles.first_page?) %>
     <% end %>
     <% if @articles.present? %>
       <% if @keyword.present? && @articles.first_page? && params[:q].blank? && !turbo_frame_request? %>
@@ -137,9 +136,9 @@
       <div class="text-center py-3">
         <p class="text-secondary"><%= t("omni_article.no_search_matches") %></p>
         <% if params[:tag].present? %>
-          <%= link_to t("omni_article.search_all_categories"), url_for(request.query_parameters.except("tag", "page")) %>
+          <%= link_to t("omni_article.search_all_categories"), url_for(request.query_parameters.except("tag", "page", "categories")) %>
         <% else %>
-          <%= link_to t("omni_article.clear_search"), url_for(request.query_parameters.except("keyword", "page")) %>
+          <%= link_to t("omni_article.clear_search"), url_for(request.query_parameters.except("keyword", "page", "categories")) %>
         <% end %>
       </div>
     <% else %>
