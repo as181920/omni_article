@@ -20,7 +20,8 @@
     .article-directory-parent { min-height: 44px; }
 
     .article-directory-search input { min-width: 0; }
-    .article-directory-more { display: inline; }
+    .article-directory-categories { position: relative; }
+    .article-directory-tabs.with-more { padding-inline-end: 5rem; }
     .article-directory-more[open] .when-closed,
     .article-directory-more:not([open]) .when-open { display: none; }
     .article-directory-tabs a, .article-directory-more summary, .article-directory-options a {
@@ -29,19 +30,20 @@
       font-size: .9rem;
     }
     .article-directory-tabs a {
-      display: inline-block;
-      vertical-align: middle;
-      max-width: min(12rem, 100%);
+      min-width: 0;
+      max-width: 12rem;
       padding: .625rem;
       border-radius: var(--radius-sm);
     }
-    .article-directory-tabs a[aria-current="page"] {
+    .article-directory-categories a[aria-current="page"] {
       font-weight: 600;
       color: var(--color-text);
       background: var(--bg-gray);
     }
     .article-directory-more summary {
-      vertical-align: middle;
+      position: absolute;
+      inset-inline-end: 0;
+      top: .5rem;
       padding: .625rem .25rem;
       list-style: none;
       cursor: pointer;
@@ -79,6 +81,7 @@
     .article-guidance-text { white-space: pre-line; line-height: 1.5; }
     .article-guidance-preview { block-size: 6rem; overflow-y: auto; }
 
+    .article-directory-result-title { font-size: 1rem; overflow-wrap: anywhere; }
     .article-card-large { display: block; }
     .article-directory-card {
       margin-block: 0 .625rem;
@@ -128,10 +131,13 @@
       <%= render "omni_article/user/articles/categories", tags: Array(@tags), current_tag: params[:tag].presence,
         expanded: params[:categories] == "expanded" || (params[:tag].blank? && @keyword.blank? && params[:q].blank? && @articles.first_page?) %>
     <% end %>
+    <% if @articles.present? && @keyword.present? && @articles.first_page? && params[:q].blank? && !turbo_frame_request? %>
+      <%= render "omni_article/user/articles/search_guidance", owner: article_owner, keyword: @keyword, tag: params[:tag].presence %>
+    <% end %>
+    <% if params[:tag].present? %>
+      <h2 class="article-directory-result-title mt-2 mb-1 fw-semibold"><%= params[:tag] %></h2>
+    <% end %>
     <% if @articles.present? %>
-      <% if @keyword.present? && @articles.first_page? && params[:q].blank? && !turbo_frame_request? %>
-        <%= render "omni_article/user/articles/search_guidance", owner: article_owner, keyword: @keyword, tag: params[:tag].presence %>
-      <% end %>
       <%= render "omni_article/user/articles/list", articles: @articles %>
     <% elsif @keyword.present? %>
       <div class="text-center py-3">

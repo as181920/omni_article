@@ -191,25 +191,24 @@ module OmniArticle
       assert_select ".article-directory-more:not([open])"
     end
 
-    test "popular categories and the active category stay visible while others remain accessible" do
+    test "popular categories remain visible and the selected category titles the results" do
       @article.update!(tag_list: (1..12).map { |n| "series-#{n}" })
       Article.create!(owner: @tenant, title: "Another article", content: "Content", tag_list: "series-8")
 
       get user_tenant_articles_path(@tenant.uid), params: { tag: "series-9" }
 
       assert_select ".article-directory-tabs a:nth-child(2)", text: "series-8"
-      assert_select ".article-directory-tabs a[aria-current=page]", text: "series-9"
-      assert_select "details:not([open]) a", count: 8
+      assert_select "nav + h2.article-directory-result-title", text: "series-9"
+      assert_select "details:not([open]) a", count: 9
     end
 
-    test "expanding categories keeps the selection in the quick links without repeating any in the grid" do
+    test "the expanded category grid highlights the selection and the result title precedes the articles" do
       @article.update!(tag_list: %w[alpha beta delta gamma theta zeta])
       get user_tenant_articles_path(@tenant.uid), params: { tag: "theta", categories: "expanded" }
 
-      assert_select ".article-directory-tabs a[aria-current=page]", text: "theta", count: 1
-      assert_select "details[open] summary + .article-directory-options" do |grid|
-        assert_equal %w[gamma zeta], grid.first.css("a").map(&:text)
-      end
+      assert_select "h2.article-directory-result-title + turbo-frame#owner_articles_page_1"
+      assert_equal %w[gamma theta zeta], css_select("details[open] summary + .article-directory-options a").map(&:text)
+      assert_select ".article-directory-options a[aria-current=page]", text: "theta", count: 1
     end
 
     test "should render filtered tenant article index by tag" do

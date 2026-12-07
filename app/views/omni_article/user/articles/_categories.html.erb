@@ -1,13 +1,13 @@
-<% primary_tags = (tags.first(3) + [current_tag]).compact.uniq %>
-<% more_tags = tags - primary_tags %>
+<% primary_tags = tags.first(3) %>
+<% more_tags = tags.drop(primary_tags.size) %>
 <% query = request.query_parameters.except("page", "tag", "categories") %>
 <nav class="article-directory-categories py-2" aria-label="<%= t("omni_article.article_category") %>">
-  <span class="article-directory-tabs">
+  <div class="article-directory-tabs d-flex align-items-center gap-1<%= " with-more" if more_tags.any? %>">
     <% [nil, *primary_tags].each do |name| %>
       <%= link_to name || t("omni_article.all_categories"), url_for(query.merge(tag: name).compact),
         class: "text-truncate", aria: { current: name == current_tag ? "page" : nil }, title: name %>
     <% end %>
-  </span>
+  </div>
   <% if more_tags.any? %>
     <%= tag.details class: "article-directory-more", open: expanded do %>
       <summary class="d-inline-flex align-items-center gap-1">
@@ -16,7 +16,7 @@
       </summary>
       <div class="article-directory-options mt-2 bg-white">
         <% more_tags.each do |name| %>
-          <%= link_to name, url_for(query.merge(tag: name)) %>
+          <%= link_to name, url_for(query.merge(tag: name)), aria: { current: name == current_tag ? "page" : nil } %>
         <% end %>
       </div>
     <% end %>
