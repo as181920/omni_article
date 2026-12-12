@@ -9,7 +9,7 @@ GIT
 
 GIT
   remote: git@gitlab.dd-life.com:corp.front_end/easy_style_engine.git
-  revision: d9256005bf2e0df2698989f66c37621efccd6e96
+  revision: 247d5dd54bc1f1009317307a7f14f4abaf7db770
   branch: main
   specs:
     easy_style (0.3.0)
@@ -132,7 +132,7 @@ GIT
 
 GIT
   remote: git@gitlab.dd-life.com:shared/tenant_auth.git
-  revision: 33e97889bb9db89100e786353b8925001befcb70
+  revision: 139d75a72b95b282c93e2ae75199eb3147e0c56d
   branch: main
   specs:
     tenant_auth (0.3.0)
@@ -163,7 +163,7 @@ GIT
 
 GIT
   remote: git@gitlab.dd-life.com:shared/user_auth.git
-  revision: 0f8ee1f6669dbc4a337d91e0e0fae98b87936f39
+  revision: 553c50a200d55f76f015858bc0950e1becaaa3dc
   branch: main
   specs:
     user_auth (0.2.0)
@@ -175,6 +175,7 @@ GIT
       browser
       countries
       country_to_locales_mapping
+      easy_style
       geocoder
       inline_svg
       jbuilder
